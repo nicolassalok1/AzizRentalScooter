@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchAvailability, fetchModels, fetchSettings } from './api'
+import { fetchAvailability, fetchModels, fetchReviews, fetchServices, fetchSettings } from './api'
 import { SITE } from '../site.config'
 import type { Settings } from './types'
 
@@ -23,6 +23,8 @@ const FALLBACK_SETTINGS: Settings = {
   min_rental_days: 1,
   max_advance_days: 365,
   google_rating: 4.9,
+  google_reviews_url: '',
+  google_review_count: 0,
 }
 
 export function useSettings() {
@@ -52,8 +54,29 @@ export function useAvailability(start: string | null, end: string | null) {
   })
 }
 
-/** Construit un lien WhatsApp à partir des réglages en base. */
-export function waHref(whatsappNumber: string, message?: string): string {
-  const base = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}`
+export function useServices() {
+  return useQuery({
+    queryKey: ['services'],
+    queryFn: fetchServices,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+export function useReviews() {
+  return useQuery({
+    queryKey: ['reviews'],
+    queryFn: fetchReviews,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+/**
+ * Construit un lien WhatsApp à partir des réglages en base.
+ * Tolère un numéro absent : un CTA inerte vaut mieux qu'une page blanche.
+ */
+export function waHref(whatsappNumber: string | null | undefined, message?: string): string {
+  const digits = String(whatsappNumber ?? '').replace(/\D/g, '')
+  if (!digits) return 'https://wa.me/'
+  const base = `https://wa.me/${digits}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base
 }

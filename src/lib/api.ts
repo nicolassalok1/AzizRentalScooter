@@ -7,6 +7,10 @@ import type {
   CreateBookingResponse,
   MaintenanceBlock,
   Model,
+  Review,
+  Service,
+  ServiceRate,
+  ServiceWithRates,
   Settings,
   Vehicle,
   VehicleWithModel,
@@ -28,6 +32,34 @@ export async function fetchSettings(): Promise<Settings> {
   const { data, error } = await supabase.from('settings').select('*').eq('id', 1).single()
   if (error) throw error
   return data as Settings
+}
+
+/** Services proposés (location, taxi, cours) avec leur grille tarifaire. */
+export async function fetchServices(): Promise<ServiceWithRates[]> {
+  const { data, error } = await supabase
+    .from('services')
+    .select('*, service_rates(*)')
+    .eq('active', true)
+    .order('sort_order')
+  if (error) throw error
+  const rows = (data ?? []) as ServiceWithRates[]
+  // Postgrest ne trie pas les relations imbriquées : on le fait ici.
+  for (const row of rows) {
+    row.service_rates = (row.service_rates ?? [])
+      .filter((r) => r.active)
+      .sort((a, b) => a.sort_order - b.sort_order)
+  }
+  return rows
+}
+
+export async function fetchReviews(): Promise<Review[]> {
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('active', true)
+    .order('sort_order')
+  if (error) throw error
+  return (data ?? []) as Review[]
 }
 
 /** Nombre d'exemplaires libres par modèle sur une plage de dates. */
@@ -244,4 +276,62 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
     .single()
   if (error) throw error
   return data as Settings
+}
+
+/* ───────────────── Services & avis — back-office ─────────────────── */
+
+export async function fetchAllServices(): Promise<ServiceWithRates[]> {
+  const { data, error } = await supabase
+    .from('services')
+    .select('*, service_rates(*)')
+    .order('sort_order')
+  if (error) throw error
+  const rows = (data ?? []) as ServiceWithRates[]
+  for (const row of rows) {
+    row.service_rates = (row.service_rates ?? []).sort((a, b) => a.sort_order - b.sort_order)
+  }
+  return rows
+}
+
+export async function updateService(id: string, patch: Partial<Service>): Promise<Service> {
+  const { data, error } = await supabase
+    .from('services')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single()
+  if (error) throw error
+  return data as Service
+}
+
+export async function upsertServiceRate(payload: Partial<ServiceRate>): Promise<ServiceRate> {
+  const { data, error } = await supabase
+    .from('service_rates')
+    .upsert(payload)
+    .select()
+    .single()
+  if (error) throw error
+  return data as ServiceRate
+}
+
+export async function deleteServiceRate(id: string): Promise<void> {
+  const { error } = await supabase.from('service_rates').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchAllReviews(): Promise<Review[]> {
+  const { data, error } = await supabase.from('reviews').select('*').order('sort_order')
+  if (error) throw error
+  return (data ?? []) as Review[]
+}
+
+export async function upsertReview(payload: Partial<Review>): Promise<Review> {
+  const { data, error } = await supabase.from('reviews').upsert(payload).select().single()
+  if (error) throw error
+  return data as Review
+}
+
+export async function deleteReview(id: string): Promise<void> {
+  const { error } = await supabase.from('reviews').delete().eq('id', id)
+  if (error) throw error
 }

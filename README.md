@@ -40,6 +40,9 @@ Projet Supabase : `aziz-scooter-rental` (région Singapour, `ktqqkrsnrlbhevmuarn
 | `vehicles` | Exemplaires physiques, une ligne par plaque (**privé**, staff seulement) |
 | `bookings` | Réservations (**privé** — données personnelles, aucune lecture publique) |
 | `maintenance_blocks` | Immobilisations atelier / usage perso |
+| `services` | Les 3 prestations (location, taxi, cours), éditables depuis `/admin/services` |
+| `service_rates` | Grille tarifaire du taxi, une ligne par destination |
+| `reviews` | Avis clients, éditables depuis `/admin/reviews` |
 | `settings` | Coordonnées et règles commerciales, éditables depuis `/admin/settings` |
 | `profiles` | Utilisateurs du back-office et leur rôle |
 
@@ -85,18 +88,20 @@ Vérifie la signature `sha512(order_id + status_code + gross_amount + server_key
    Puis dans le dashboard Midtrans → Settings → Configuration → **Payment Notification URL** :
    `https://ktqqkrsnrlbhevmuarny.supabase.co/functions/v1/midtrans-webhook`
 3. **Flotte réelle** — les 23 véhicules sont des exemples avec des plaques générées. Corriger les vraies plaques dans `/admin/fleet`.
-4. **Avis clients** — `src/data/reviews.ts` contient des avis d'exemple, à remplacer par les vrais avis Google.
-5. **Mot de passe admin** et activation de la protection contre les mots de passe compromis (Supabase → Authentication → Policies).
+4. **Avis clients** — 6 avis d'exemple sont en base (marqués `source = 'placeholder'` et signalés en orange dans `/admin/reviews`). À remplacer par les vrais avis de la fiche Google.
+5. **Tarifs taxi et cours** — les prix saisis dans `/admin/services` sont des estimations, à confirmer par Aziz.
+6. **Mot de passe admin** et activation de la protection contre les mots de passe compromis (Supabase → Authentication → Policies).
 
 ## Structure
 
 ```
 src/
 ├── lib/          supabase, types, api, hooks, auth, search (contexte dates)
-├── components/   sections publiques + DateRangeBar
+├── components/   sections publiques (dont Services) + DateRangeBar
 ├── pages/        Home, BookingPage (tunnel), BookingStatusPage (suivi)
-├── admin/        AdminLayout, Login, Dashboard, Schedule, Bookings, Fleet, Settings
-└── data/         catalogue de repli hors-ligne + avis
+├── admin/        AdminLayout, Login, Dashboard, Schedule, Bookings, Fleet,
+│                 Services, Reviews, Settings
+└── data/         replis hors-ligne (catalogue, services, avis)
 scripts/
 └── fetch-images.mjs   pipeline images au build
 ```
@@ -109,3 +114,18 @@ Build statique classique. Variables d'environnement optionnelles (des valeurs pa
 VITE_SUPABASE_URL=https://ktqqkrsnrlbhevmuarny.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_…
 ```
+
+## Les trois services
+
+La fiche Google du client (« Rental scooter lombok dan taxi scooter lesson ») couvre trois
+prestations, présentées dans la section « Three ways to get around », juste sous le hero :
+
+| Service | Réservation | Où le modifier |
+|---|---|---|
+| Location de scooters | En ligne, acompte 30 % via Midtrans | `/admin/fleet` et `/admin/services` |
+| Taxi-scooter | WhatsApp, message pré-rempli | `/admin/services` (grille par destination) |
+| Cours de conduite | WhatsApp, message pré-rempli | `/admin/services` |
+
+Taxi et cours ne passent volontairement pas par le moteur de réservation : ce sont des
+prestations à la demande, mal servies par un calendrier et un acompte. Si le besoin apparaît,
+le modèle de données est prêt à accueillir des créneaux (`services` porte déjà une clé stable).

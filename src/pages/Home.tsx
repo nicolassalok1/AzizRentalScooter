@@ -1,5 +1,6 @@
 import { Hero } from '../components/Hero'
 import { Marquee } from '../components/Marquee'
+import { Services } from '../components/Services'
 import { Advantages } from '../components/Advantages'
 import { Fleet } from '../components/Fleet'
 import { Reviews } from '../components/Reviews'
@@ -12,6 +13,7 @@ export function HomePage() {
     <>
       <Hero />
       <Marquee />
+      <Services />
       <Advantages />
       <Fleet />
       <Reviews />

@@ -107,6 +107,59 @@ export interface Settings {
   min_rental_days: number
   max_advance_days: number
   google_rating: number
+  google_reviews_url: string
+  google_review_count: number
+}
+
+/* ──────────────────────── Services & avis ───────────────────────── */
+
+export type ServiceKind = 'rental' | 'taxi' | 'lesson'
+
+export interface ServiceRate {
+  id: string
+  service_id: string
+  label: string
+  detail: string
+  price: number
+  sort_order: number
+  active: boolean
+}
+
+export interface Service {
+  id: string
+  kind: ServiceKind
+  slug: string
+  title: string
+  overline: string
+  tagline: string
+  description: string
+  bullets: string[]
+  price_from: number | null
+  price_unit: string
+  cta_label: string
+  wa_message: string
+  featured: boolean
+  sort_order: number
+  active: boolean
+}
+
+export interface ServiceWithRates extends Service {
+  service_rates: ServiceRate[]
+}
+
+export interface Review {
+  id: string
+  author: string
+  country: string
+  flag: string
+  rating: number
+  body: string
+  context: string
+  service_kind: ServiceKind | null
+  source: string
+  sort_order: number
+  active: boolean
+  created_at: string
 }
 
 /** Ligne renvoyée par la fonction SQL check_availability. */

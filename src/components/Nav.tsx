@@ -6,6 +6,7 @@ import { WhatsAppIcon } from './icons'
 import { useSettings, waHref } from '../lib/hooks'
 
 const LINKS = [
+  { href: '/#services', label: 'Services' },
   { href: '/#scooters', label: 'Scooters' },
   { href: '/#advantages', label: 'Advantages' },
   { href: '/#reviews', label: 'Reviews' },

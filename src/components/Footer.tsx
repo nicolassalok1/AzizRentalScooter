@@ -6,6 +6,7 @@ import { Reveal } from './Reveal'
 import { useSettings } from '../lib/hooks'
 
 const NAV = [
+  { href: '/#services', label: 'Services' },
   { href: '/#scooters', label: 'Scooters' },
   { href: '/#advantages', label: 'Advantages' },
   { href: '/#reviews', label: 'Reviews' },

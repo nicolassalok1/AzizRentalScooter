@@ -8,7 +8,9 @@ import {
   Loader2,
   LogOut,
   Menu,
+  MessageSquareQuote,
   Settings as SettingsIcon,
+  Sparkles,
   ShieldAlert,
   X,
 } from 'lucide-react'
@@ -19,6 +21,8 @@ const NAV = [
   { to: '/admin/schedule', label: 'Schedule', icon: CalendarRange, exact: false },
   { to: '/admin/bookings', label: 'Bookings', icon: ClipboardList, exact: false },
   { to: '/admin/fleet', label: 'Fleet', icon: Bike, exact: false },
+  { to: '/admin/services', label: 'Services', icon: Sparkles, exact: false },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, exact: false },
   { to: '/admin/settings', label: 'Settings', icon: SettingsIcon, exact: false },
 ] as const
 

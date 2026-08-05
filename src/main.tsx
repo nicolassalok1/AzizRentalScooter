@@ -28,6 +28,8 @@ import { DashboardPage } from './admin/DashboardPage'
 import { SchedulePage } from './admin/SchedulePage'
 import { BookingsPage } from './admin/BookingsPage'
 import { FleetPage } from './admin/FleetPage'
+import { ServicesPage } from './admin/ServicesPage'
+import { ReviewsPage as AdminReviewsPage } from './admin/ReviewsPage'
 import { SettingsPage } from './admin/SettingsPage'
 
 /* ─────────────────────────── Layouts ─────────────────────────── */
@@ -131,6 +133,18 @@ const adminFleetRoute = createRoute({
   path: '/admin/fleet',
   component: FleetPage,
 })
+const adminServicesRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/services',
+  component: ServicesPage,
+})
+
+const adminReviewsRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/reviews',
+  component: AdminReviewsPage,
+})
+
 const adminSettingsRoute = createRoute({
   getParentRoute: () => adminLayoutRoute,
   path: '/admin/settings',
@@ -145,6 +159,8 @@ const routeTree = rootRoute.addChildren([
     adminScheduleRoute,
     adminBookingsRoute,
     adminFleetRoute,
+    adminServicesRoute,
+    adminReviewsRoute,
     adminSettingsRoute,
   ]),
 ])
