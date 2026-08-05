@@ -202,7 +202,12 @@ export function Fleet() {
   )
   const { settings } = useSettings()
 
-  const list = models ?? (isError ? FALLBACK_MODELS : [])
+  // Mémoïsé : sans ça `list` est une nouvelle référence à chaque rendu et
+  // les useMemo en aval ne mémoïsent plus rien (14 cartes re-triées pour rien).
+  const list = useMemo(
+    () => models ?? (isError ? FALLBACK_MODELS : []),
+    [models, isError],
+  )
 
   const visible = useMemo(() => {
     const byCategory = filter === 'all' ? list : list.filter((m) => m.category === filter)
