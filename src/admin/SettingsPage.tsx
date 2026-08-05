@@ -175,12 +175,39 @@ export function SettingsPage() {
           </div>
         </section>
 
-        {/* ── Règles de location ──────────────────────────────── */}
+        {/* ── Paiement ────────────────────────────────────────── */}
         <section className="rounded-3xl border border-ink/5 bg-shell p-6 shadow-card">
-          <h2 className="font-display text-xl font-semibold tracking-tight">Rental rules</h2>
+          <h2 className="font-display text-xl font-semibold tracking-tight">Payment</h2>
+
+          <label className="mt-5 flex cursor-pointer items-start gap-3.5 rounded-2xl border border-ink/10 bg-white p-4">
+            <input
+              type="checkbox"
+              checked={form.online_booking_enabled}
+              onChange={(e) => set('online_booking_enabled', e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-teal"
+            />
+            <span>
+              <span className="font-semibold">Take bookings and deposits online</span>
+              <span className="mt-1 block text-sm text-ink-soft">
+                Off = cash only: the checkout and every mention of a deposit disappear from the
+                site, and all booking buttons go to WhatsApp instead. Turn it back on once your
+                Midtrans account is live.
+              </span>
+            </span>
+          </label>
+
+          <label className="mt-4 block">
+            <span className="overline-chip text-ink-soft">Payment note shown to customers</span>
+            <input
+              value={form.payment_note}
+              onChange={(e) => set('payment_note', e.target.value)}
+              placeholder="Cash on delivery"
+              className={field}
+            />
+          </label>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="block">
+            <label className={`block ${form.online_booking_enabled ? '' : 'opacity-50'}`}>
               <span className="overline-chip text-ink-soft">Deposit taken online (%)</span>
               <input
                 type="number"
@@ -188,6 +215,7 @@ export function SettingsPage() {
                 max={100}
                 value={form.deposit_percent}
                 onChange={(e) => set('deposit_percent', Number(e.target.value))}
+                disabled={!form.online_booking_enabled}
                 className={field}
               />
             </label>

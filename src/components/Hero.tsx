@@ -129,9 +129,13 @@ export function Hero() {
               <div className="h-9 w-px bg-ink/10" aria-hidden="true" />
               <div>
                 <dd className="font-display text-lg font-semibold">
-                  {settings.deposit_percent}% deposit
+                  {settings.online_booking_enabled
+                    ? `${settings.deposit_percent}% deposit`
+                    : 'Cash only'}
                 </dd>
-                <dd className="overline-chip mt-1 text-ink-soft/80">Rest on delivery</dd>
+                <dd className="overline-chip mt-1 text-ink-soft/80">
+                  {settings.online_booking_enabled ? 'Rest on delivery' : 'Pay on delivery'}
+                </dd>
               </div>
               <div className="h-9 w-px bg-ink/10" aria-hidden="true" />
               <div>

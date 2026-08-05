@@ -134,24 +134,28 @@ function ScooterCard({
             </p>
 
             <div className="flex items-center gap-2">
-              <a
-                href={waHref(
-                  settings.whatsapp_number,
-                  `Hello ${settings.business_name}! I have a question about the ${model.name}.`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Ask about the ${model.name} on WhatsApp`}
-                className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-wa-deep transition-colors hover:border-wa hover:bg-wa hover:text-white"
-              >
-                <WhatsAppIcon className="size-4" />
-              </a>
+              {/* En mode cash only le CTA principal est déjà WhatsApp :
+                  un second bouton vert ferait doublon. */}
+              {settings.online_booking_enabled && (
+                <a
+                  href={waHref(
+                    settings.whatsapp_number,
+                    `Hello ${settings.business_name}! I have a question about the ${model.name}.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ask about the ${model.name} on WhatsApp`}
+                  className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-wa-deep transition-colors hover:border-wa hover:bg-wa hover:text-white"
+                >
+                  <WhatsAppIcon className="size-4" />
+                </a>
+              )}
 
               {soldOut ? (
                 <span className="rounded-full bg-ink/10 px-4 py-2.5 text-sm font-semibold text-ink-soft">
                   Booked
                 </span>
-              ) : (
+              ) : settings.online_booking_enabled ? (
                 <Link
                   to="/book/$slug"
                   params={{ slug: model.slug }}
@@ -164,6 +168,21 @@ function ScooterCard({
                 >
                   Book
                 </Link>
+              ) : (
+                <a
+                  href={waHref(
+                    settings.whatsapp_number,
+                    `Hello ${settings.business_name}! I'd like to book the ${model.name}` +
+                      (isActive ? ` from ${startDate} to ${endDate}` : '') +
+                      `.\n\nWhere I'm staying in Kuta: `,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-wa-deep hover:shadow-card"
+                >
+                  <WhatsAppIcon className="size-4" />
+                  Reserve
+                </a>
               )}
             </div>
           </div>
@@ -220,13 +239,13 @@ export function Fleet() {
                   <strong className="font-semibold text-ink">
                     {availableCount} model{availableCount > 1 ? 's' : ''} available
                   </strong>{' '}
-                  for your dates. Book online with a {settings.deposit_percent}% deposit, pay the
-                  rest on delivery.
+                  for your dates. Message us to reserve — payment is cash when we hand over the
+                  bike.
                 </>
               ) : (
                 <>
-                  Choose your dates to see exactly what's free. Book online with a{' '}
-                  {settings.deposit_percent}% deposit — the balance is paid on delivery.
+                  Choose your dates to see exactly what's free, then reserve on WhatsApp. Payment
+                  is cash on delivery.
                 </>
               )}
             </p>

@@ -25,6 +25,8 @@ const FALLBACK_SETTINGS: Settings = {
   google_rating: 4.9,
   google_reviews_url: '',
   google_review_count: 0,
+  online_booking_enabled: false,
+  payment_note: 'Cash on delivery',
 }
 
 export function useSettings() {

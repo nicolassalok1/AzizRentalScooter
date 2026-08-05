@@ -30,6 +30,14 @@ export function BookingPage() {
   const model = models?.find((m) => m.slug === slug)
   const today = todayISO()
 
+  // Mode cash only : le tunnel de vente est fermé, on renvoie vers la flotte.
+  // (Le lien peut encore traîner dans un signet ou un message.)
+  useEffect(() => {
+    if (!settings.online_booking_enabled) {
+      void navigate({ to: '/', hash: 'scooters', replace: true })
+    }
+  }, [settings.online_booking_enabled, navigate])
+
   const [startDate, setStartDate] = useState(search.start ?? '')
   const [endDate, setEndDate] = useState(search.end ?? '')
   const [surfRack, setSurfRack] = useState(false)

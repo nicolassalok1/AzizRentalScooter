@@ -1,6 +1,10 @@
 # Aziz Scooter Rental
 
-Site de location de scooters à Kuta Lombok : vitrine + réservation en ligne avec paiement d'acompte + back-office de gestion de flotte.
+Site de location de scooters à Kuta Lombok : vitrine, disponibilité en temps réel, réservation par WhatsApp et back-office de gestion de flotte.
+
+> **Mode actuel : cash only.** Le paiement en ligne et l'acompte sont désactivés
+> (`settings.online_booking_enabled = false`). Le code Midtrans reste en place :
+> une case à cocher dans `/admin/settings` → *Payment* rallume tout.
 
 ## Stack
 
@@ -8,7 +12,7 @@ Site de location de scooters à Kuta Lombok : vitrine + réservation en ligne av
 |---|---|
 | Front | React 19, TypeScript, Vite, TanStack Router, TanStack Query, Tailwind v4 |
 | Back | Supabase (Postgres + Auth + RLS + Edge Functions Deno) |
-| Paiement | Midtrans Snap (acompte 30 %, solde en cash à la livraison) |
+| Paiement | Cash à la livraison. Midtrans Snap prêt mais désactivé |
 | Hébergement | Vercel (build statique) |
 
 ## Démarrer
@@ -68,12 +72,23 @@ exclude using gist (vehicle_id with =, period with &&)
 ## Edge Functions
 
 ### `create-booking` (public)
-Valide les dates, relit les tarifs **côté serveur** (le prix n'est jamais fixé par le client), affecte un véhicule, calcule l'acompte, crée la réservation puis ouvre une transaction Midtrans Snap. Renvoie l'URL de paiement.
+Refuse tout avec un **403** tant que `online_booking_enabled` est faux : le front masque déjà le tunnel, mais l'endpoint est public et un POST direct créerait des réservations `pending_payment` qui bloqueraient des véhicules pour rien.
 
-Si `MIDTRANS_SERVER_KEY` est absent, la réservation est quand même enregistrée et le site bascule sur une confirmation WhatsApp — le tunnel reste utilisable sans compte marchand.
+Une fois rallumé : valide les dates, relit les tarifs **côté serveur** (le prix n'est jamais fixé par le client), affecte un véhicule, calcule l'acompte, crée la réservation puis ouvre une transaction Midtrans Snap.
 
 ### `midtrans-webhook` (public, signé)
 Vérifie la signature `sha512(order_id + status_code + gross_amount + server_key)` en comparaison à temps constant, contrôle que le montant encaissé correspond bien à l'acompte attendu, puis met à jour le statut. Idempotent : une notification rejouée ne change rien.
+
+## Repasser en paiement en ligne
+
+Trois étapes, dans cet ordre :
+
+1. Poser les secrets Midtrans (voir plus bas) et déclarer l'URL de notification.
+2. Cocher **Take bookings and deposits online** dans `/admin/settings` → *Payment*.
+3. Vérifier un paiement de bout en bout en sandbox.
+
+La case pilote tout : boutons de la flotte, tunnel `/book/:slug`, mentions d'acompte
+dans le hero et le bandeau final, et le garde-fou de l'Edge Function.
 
 ## ⚠️ À faire avant l'ouverture au public
 
@@ -122,7 +137,7 @@ prestations, présentées dans la section « Three ways to get around », juste 
 
 | Service | Réservation | Où le modifier |
 |---|---|---|
-| Location de scooters | En ligne, acompte 30 % via Midtrans | `/admin/fleet` et `/admin/services` |
+| Location de scooters | WhatsApp, cash à la livraison | `/admin/fleet` et `/admin/services` |
 | Taxi-scooter | WhatsApp, message pré-rempli | `/admin/services` (grille par destination) |
 | Cours de conduite | WhatsApp, message pré-rempli | `/admin/services` |
 

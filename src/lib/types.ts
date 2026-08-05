@@ -109,6 +109,9 @@ export interface Settings {
   google_rating: number
   google_reviews_url: string
   google_review_count: number
+  /** false = cash only : pas de tunnel de vente ni d'acompte en ligne. */
+  online_booking_enabled: boolean
+  payment_note: string
 }
 
 /* ──────────────────────── Services & avis ───────────────────────── */

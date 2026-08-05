@@ -42,15 +42,16 @@ export function CtaBanner() {
             Your scooter, delivered in <em className="headline-italic text-amber">~30 minutes.</em>
           </h2>
           <p className="relative mx-auto mt-5 max-w-[48ch] text-ivory/80">
-            Book online in a minute with a {settings.deposit_percent}% deposit, or send us a message
-            — we answer fast and bring the bike to your door.
+            {settings.online_booking_enabled
+              ? `Book online in a minute with a ${settings.deposit_percent}% deposit, or send us a message — we answer fast and bring the bike to your door.`
+              : 'Send us your dates on WhatsApp — we answer fast, bring the bike to your door, and you pay cash on the spot.'}
           </p>
           <div className="relative mt-9 flex flex-wrap justify-center gap-3">
             <a
               href="#scooters"
               className="inline-flex items-center gap-2.5 rounded-full bg-amber px-8 py-4 font-semibold text-ink shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
             >
-              Check availability
+              {settings.online_booking_enabled ? 'Check availability' : 'See the fleet'}
             </a>
             <a
               href={waHref(

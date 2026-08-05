@@ -63,13 +63,25 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              hash="scooters"
-              className="hidden rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory shadow-card transition-all hover:bg-teal-deep hover:shadow-lift sm:inline-flex"
-            >
-              Book online
-            </Link>
+            {settings.online_booking_enabled ? (
+              <Link
+                to="/"
+                hash="scooters"
+                className="hidden rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory shadow-card transition-all hover:bg-teal-deep hover:shadow-lift sm:inline-flex"
+              >
+                Book online
+              </Link>
+            ) : (
+              <a
+                href={bookHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden items-center gap-2 rounded-full bg-wa px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-all hover:bg-wa-deep hover:shadow-lift sm:inline-flex"
+              >
+                <WhatsAppIcon className="size-4" />
+                Reserve
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -123,7 +135,7 @@ export function Nav() {
             onClick={() => setOpen(false)}
             className="flex items-center justify-center rounded-full bg-amber py-4 font-semibold text-ink"
           >
-            Book online
+            {settings.online_booking_enabled ? 'Book online' : 'See the fleet'}
           </a>
           <a
             href={bookHref}
