@@ -104,7 +104,7 @@ dans le hero et le bandeau final, et le garde-fou de l'Edge Function.
    `https://ktqqkrsnrlbhevmuarny.supabase.co/functions/v1/midtrans-webhook`
 3. **Flotte réelle** — les 23 véhicules sont des exemples avec des plaques générées. Corriger les vraies plaques dans `/admin/fleet`.
 4. **Avis clients** — 6 avis d'exemple sont en base (marqués `source = 'placeholder'` et signalés en orange dans `/admin/reviews`). À remplacer par les vrais avis de la fiche Google.
-5. **Tarifs taxi et cours** — les prix saisis dans `/admin/services` sont des estimations, à confirmer par Aziz.
+5. **Tarifs taxi** — trois destinations confirmées par Aziz (Tanjung Aan, Gerupuk, Selong Belanak : 200 000 chacune). Les autres estimations sont **désactivées** en base : elles restent visibles dans `/admin/services` pour être corrigées puis réactivées. Ne pas les remettre en ligne sans le vrai prix.
 6. **Mot de passe admin** et activation de la protection contre les mots de passe compromis (Supabase → Authentication → Policies).
 
 ## Structure

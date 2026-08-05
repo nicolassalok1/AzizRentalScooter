@@ -168,6 +168,12 @@ function SecondaryCard({
             </div>
           ))}
         </dl>
+      ) : null}
+
+      {rates.length > 0 ? (
+        <p className="mt-3 font-mono text-[10px] uppercase tracking-wide text-ink-soft/55">
+          Other destinations on request
+        </p>
       ) : (
         <ul className="mt-6 space-y-2.5">
           {service.bullets.map((b) => (

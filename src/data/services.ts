@@ -17,12 +17,12 @@ const SEED = [
       "Free delivery in the Kuta area",
       "Two SNI-certified helmets included",
       "Surf rack available, +IDR 5,000 / day",
-      "Book online with a 30% deposit"
+      "Pay cash when we hand over the bike"
     ],
     "price_from": 75000,
     "price_unit": "/ day",
     "cta_label": "Check availability",
-    "wa_message": "",
+    "wa_message": "Hello! I'd like to rent a scooter.\n\nDates:\nModel:\nWhere you are staying in Kuta:",
     "featured": true,
     "sort_order": 1,
     "rates": []
@@ -33,14 +33,14 @@ const SEED = [
     "title": "Scooter Taxi",
     "overline": "We ride, you relax",
     "tagline": "Airport transfers & beach runs",
-    "description": "No licence, no confidence on the left-hand side, or just back from a long flight? Hop on the back and let a local rider take you there. Fixed prices, no haggling.",
+    "description": "No licence, no confidence on the left-hand side, or just back from a long flight? Hop on the back and let a local rider take you there. Fixed prices agreed before you go — other destinations on request.",
     "bullets": [
       "Helmet provided, always",
       "Fixed price agreed before you ride",
-      "Airport pickup with a name sign",
+      "Airport pickup on request",
       "Luggage and surfboard friendly"
     ],
-    "price_from": 20000,
+    "price_from": 200000,
     "price_unit": "/ trip",
     "cta_label": "Book a ride",
     "wa_message": "Hello! I'd like to book a scooter taxi.\n\nFrom:\nTo:\nDate & time:\nPassengers:",
@@ -48,39 +48,19 @@ const SEED = [
     "sort_order": 2,
     "rates": [
       {
-        "label": "Around Kuta town",
-        "detail": "Short hop",
-        "price": 20000
-      },
-      {
-        "label": "Tanjung Aan / Gerupuk",
+        "label": "Tanjung Aan",
         "detail": "~15 min",
-        "price": 50000
+        "price": 200000
       },
       {
-        "label": "Mawun beach",
-        "detail": "~25 min",
-        "price": 75000
+        "label": "Gerupuk",
+        "detail": "~15 min",
+        "price": 200000
       },
       {
         "label": "Selong Belanak",
         "detail": "~40 min",
-        "price": 100000
-      },
-      {
-        "label": "Praya",
-        "detail": "~40 min",
-        "price": 150000
-      },
-      {
-        "label": "Lombok Airport (BIZAM)",
-        "detail": "~45 min",
         "price": 200000
-      },
-      {
-        "label": "Mataram / Senggigi",
-        "detail": "~2 h",
-        "price": 350000
       }
     ]
   },
@@ -95,10 +75,10 @@ const SEED = [
       "Quiet private area to start, no traffic",
       "Bike, helmet and fuel included",
       "English-speaking instructor",
-      "Rental discount after your lesson"
+      "Price is per person"
     ],
-    "price_from": 150000,
-    "price_unit": "/ lesson",
+    "price_from": 250000,
+    "price_unit": "/ person",
     "cta_label": "Book a lesson",
     "wa_message": "Hello! I'd like to book a scooter lesson.\n\nDate & time:\nPeople:\nRiding experience:",
     "featured": false,
