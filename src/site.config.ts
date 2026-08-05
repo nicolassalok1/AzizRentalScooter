@@ -10,12 +10,12 @@ export const SITE = {
   shortName: 'AZIZ',
   tagline: 'Scooter rental in Kuta Lombok',
 
-  // [PLACEHOLDER] Numéro WhatsApp — format international sans "+" ni espaces
-  // Exemple : '6281339689871'
-  whatsappNumber: '62XXXXXXXXXXX',
+  // Numéro WhatsApp — format international sans "+" ni espaces.
+  // Valeur de repli si la base est injoignable ; la source de vérité
+  // reste la table `settings`, éditable depuis /admin/settings.
+  whatsappNumber: '6283851200108',
 
-  // [PLACEHOLDER] Numéro affiché à l'écran
-  phoneDisplay: '+62 8XX-XXXX-XXXX',
+  phoneDisplay: '+62 838-5120-0108',
 
   // [PLACEHOLDER] Email de contact (laisser '' pour masquer)
   email: 'hello@azizscooterrental.com',
