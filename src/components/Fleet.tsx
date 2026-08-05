@@ -1,52 +1,120 @@
-import { useState } from 'react'
-import { Disc3, Gauge, KeyRound, Lock, Package } from 'lucide-react'
-import { CATEGORIES, SCOOTERS, formatIDRShort, type Scooter, type ScooterCategory } from '../data/scooters'
+import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { CalendarCheck, Disc3, Gauge, KeyRound, Lock, Package } from 'lucide-react'
+import { SCOOTERS } from '../data/scooters'
+import { formatIDRShort } from '../lib/format'
+import { useAvailability, useModels, useSettings, waHref } from '../lib/hooks'
+import { useSearch } from '../lib/search'
+import type { AvailabilityRow, Model, ScooterCategory } from '../lib/types'
 import { StarIcon, WhatsAppIcon } from './icons'
 import { Reveal } from './Reveal'
-import { SITE, waLink } from '../site.config'
+import { DateRangeBar } from './DateRangeBar'
 
-function bookingMessage(s: Scooter): string {
-  return `Hello ${SITE.name}! I'd like to book the ${s.name} (IDR ${s.pricePerDay.toLocaleString('en-US')}/day).\n\nDates: \nDelivery address in Kuta: `
+const CATEGORIES: { id: ScooterCategory | 'all'; label: string }[] = [
+  { id: 'all', label: 'All bikes' },
+  { id: 'economy', label: 'Economy' },
+  { id: 'comfort', label: 'Comfort' },
+  { id: 'maxi', label: 'Maxi & Premium' },
+  { id: 'trail', label: 'Trail & Manual' },
+]
+
+/** Repli hors-ligne : si la base est injoignable, le catalogue reste affiché. */
+const FALLBACK_MODELS: Model[] = SCOOTERS.map((s, i) => ({
+  id: s.slug,
+  slug: s.slug,
+  name: s.name,
+  brand: s.brand,
+  category: s.category,
+  price_per_day: s.pricePerDay,
+  engine_cc: s.engineCc,
+  keyless: s.keyless,
+  luggage_liters: s.luggageLiters,
+  double_lock: s.doubleLock,
+  front_rear_disc: s.frontRearDisc,
+  image_url: s.image,
+  popular: s.popular ?? false,
+  sort_order: i,
+  active: true,
+}))
+
+function AvailabilityBadge({ row }: { row: AvailabilityRow | undefined }) {
+  if (!row) return null
+  if (row.available_units === 0) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/8 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+        Fully booked
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-wa/15 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-wa-deep">
+      <CalendarCheck className="size-3" />
+      {row.available_units} available
+    </span>
+  )
 }
 
-function ScooterCard({ scooter, index }: { scooter: Scooter; index: number }) {
+function ScooterCard({
+  model,
+  index,
+  availability,
+}: {
+  model: Model
+  index: number
+  availability: AvailabilityRow | undefined
+}) {
+  const { settings } = useSettings()
+  const { startDate, endDate, isActive } = useSearch()
+
+  const soldOut = isActive && availability?.available_units === 0
+
   const specs = [
-    { icon: Gauge, label: `${scooter.engineCc} cc engine` },
-    { icon: KeyRound, label: scooter.keyless ? 'Keyless start' : 'Normal key' },
-    { icon: Package, label: `${scooter.luggageLiters} L luggage box` },
+    { icon: Gauge, label: `${model.engine_cc} cc engine` },
+    { icon: KeyRound, label: model.keyless ? 'Keyless start' : 'Normal key' },
+    { icon: Package, label: `${model.luggage_liters} L luggage box` },
     { icon: Lock, label: 'Extra double lock' },
-    { icon: Disc3, label: scooter.frontRearDisc ? 'Front & rear disc brake' : 'Front disc brake' },
+    { icon: Disc3, label: model.front_rear_disc ? 'Front & rear disc brake' : 'Front disc brake' },
   ]
 
   return (
     <Reveal delay={(index % 4) * 70} className="h-full">
-      <article className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-ink/5 bg-shell shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lift">
-        {/* Photo */}
+      <article
+        className={`group flex h-full flex-col overflow-hidden rounded-[20px] border border-ink/5 bg-shell shadow-card transition-all duration-300 ${
+          soldOut ? 'opacity-60' : 'hover:-translate-y-1.5 hover:shadow-lift'
+        }`}
+      >
         <div className="relative bg-white">
-          {scooter.popular && (
-            <span className="absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-full bg-amber px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
-              <StarIcon className="size-3" />
-              Popular
-            </span>
-          )}
+          <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-2">
+            {model.popular && !isActive && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
+                <StarIcon className="size-3" />
+                Popular
+              </span>
+            )}
+            {isActive && <AvailabilityBadge row={availability} />}
+          </div>
           <div className="grid aspect-[4/3] place-items-center p-7">
             <img
-              src={scooter.image}
-              alt={scooter.name}
+              src={model.image_url}
+              alt={model.name}
               loading="lazy"
               className="size-full object-contain drop-shadow-[0_18px_14px_rgb(20_35_29/0.14)] transition-transform duration-500 group-hover:scale-[1.05] group-hover:-rotate-1"
             />
           </div>
         </div>
 
-        {/* Infos */}
         <div className="flex flex-1 flex-col p-5">
-          <p className="overline-chip text-ink-soft/70">{scooter.brand}</p>
-          <h3 className="mt-1 font-display text-[22px] font-semibold tracking-tight">{scooter.name}</h3>
+          <p className="overline-chip text-ink-soft/70">{model.brand}</p>
+          <h3 className="mt-1 font-display text-[22px] font-semibold tracking-tight">
+            {model.name}
+          </h3>
 
           <ul className="mt-4 space-y-2">
             {specs.map((spec) => (
-              <li key={spec.label} className="flex items-center gap-2.5 font-mono text-xs text-ink-soft">
+              <li
+                key={spec.label}
+                className="flex items-center gap-2.5 font-mono text-xs text-ink-soft"
+              >
                 <spec.icon className="size-3.5 shrink-0 text-teal" />
                 {spec.label}
               </li>
@@ -58,21 +126,46 @@ function ScooterCard({ scooter, index }: { scooter: Scooter; index: number }) {
           <div className="mt-4 flex items-center justify-between gap-3">
             <p>
               <span className="font-display text-[26px] font-semibold leading-none">
-                {formatIDRShort(scooter.pricePerDay)}
+                {formatIDRShort(model.price_per_day)}
               </span>
               <span className="ml-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft">
                 IDR/day
               </span>
             </p>
-            <a
-              href={waLink(bookingMessage(scooter))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-wa px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-wa-deep hover:shadow-card"
-            >
-              <WhatsAppIcon className="size-4" />
-              Book
-            </a>
+
+            <div className="flex items-center gap-2">
+              <a
+                href={waHref(
+                  settings.whatsapp_number,
+                  `Hello ${settings.business_name}! I have a question about the ${model.name}.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Ask about the ${model.name} on WhatsApp`}
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-wa-deep transition-colors hover:border-wa hover:bg-wa hover:text-white"
+              >
+                <WhatsAppIcon className="size-4" />
+              </a>
+
+              {soldOut ? (
+                <span className="rounded-full bg-ink/10 px-4 py-2.5 text-sm font-semibold text-ink-soft">
+                  Booked
+                </span>
+              ) : (
+                <Link
+                  to="/book/$slug"
+                  params={{ slug: model.slug }}
+                  search={
+                    isActive
+                      ? { start: startDate ?? undefined, end: endDate ?? undefined }
+                      : {}
+                  }
+                  className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory transition-all hover:bg-teal-deep hover:shadow-card"
+                >
+                  Book
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </article>
@@ -82,7 +175,31 @@ function ScooterCard({ scooter, index }: { scooter: Scooter; index: number }) {
 
 export function Fleet() {
   const [filter, setFilter] = useState<ScooterCategory | 'all'>('all')
-  const visible = filter === 'all' ? SCOOTERS : SCOOTERS.filter((s) => s.category === filter)
+  const { startDate, endDate, isActive } = useSearch()
+  const { data: models, isLoading, isError } = useModels()
+  const { data: availability, isFetching: availabilityLoading } = useAvailability(
+    isActive ? startDate : null,
+    isActive ? endDate : null,
+  )
+  const { settings } = useSettings()
+
+  const list = models ?? (isError ? FALLBACK_MODELS : [])
+
+  const visible = useMemo(() => {
+    const byCategory = filter === 'all' ? list : list.filter((m) => m.category === filter)
+    if (!isActive || !availability) return byCategory
+    // Les modèles disponibles remontent en tête
+    return [...byCategory].sort((a, b) => {
+      const av = (availability[a.slug]?.available_units ?? 0) > 0 ? 0 : 1
+      const bv = (availability[b.slug]?.available_units ?? 0) > 0 ? 0 : 1
+      return av - bv || a.sort_order - b.sort_order
+    })
+  }, [list, filter, isActive, availability])
+
+  const availableCount = useMemo(() => {
+    if (!isActive || !availability) return null
+    return visible.filter((m) => (availability[m.slug]?.available_units ?? 0) > 0).length
+  }, [visible, availability, isActive])
 
   return (
     <section id="scooters" className="scroll-mt-20 bg-sand py-20 lg:py-28">
@@ -98,15 +215,36 @@ export function Fleet() {
           </Reveal>
           <Reveal delay={120}>
             <p className="max-w-[40ch] text-ink-soft">
-              14 bikes, all serviced between rentals. Prices per day — ask on WhatsApp for weekly
-              and monthly discounts.
+              {isActive && availableCount !== null ? (
+                <>
+                  <strong className="font-semibold text-ink">
+                    {availableCount} model{availableCount > 1 ? 's' : ''} available
+                  </strong>{' '}
+                  for your dates. Book online with a {settings.deposit_percent}% deposit, pay the
+                  rest on delivery.
+                </>
+              ) : (
+                <>
+                  Choose your dates to see exactly what's free. Book online with a{' '}
+                  {settings.deposit_percent}% deposit — the balance is paid on delivery.
+                </>
+              )}
             </p>
           </Reveal>
         </div>
 
-        {/* Filtres */}
-        <Reveal delay={160}>
-          <div className="mt-10 flex flex-wrap gap-2.5" role="group" aria-label="Filter fleet by category">
+        <Reveal delay={140}>
+          <div className="mt-10">
+            <DateRangeBar variant="panel" />
+          </div>
+        </Reveal>
+
+        <Reveal delay={180}>
+          <div
+            className="mt-6 flex flex-wrap gap-2.5"
+            role="group"
+            aria-label="Filter fleet by category"
+          >
             {CATEGORIES.map((c) => (
               <button
                 key={c.id}
@@ -125,18 +263,40 @@ export function Fleet() {
           </div>
         </Reveal>
 
-        {/* Grille */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((s, i) => (
-            <ScooterCard key={s.slug} scooter={s} index={i} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[430px] animate-pulse rounded-[20px] border border-ink/5 bg-shell/60"
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className={`mt-10 grid gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${
+              availabilityLoading ? 'opacity-60' : ''
+            }`}
+          >
+            {visible.map((m, i) => (
+              <ScooterCard
+                key={m.slug}
+                model={m}
+                index={i}
+                availability={availability?.[m.slug]}
+              />
+            ))}
+          </div>
+        )}
 
         <Reveal>
           <p className="mt-10 text-center font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
             Long trip? Different bike in mind?{' '}
             <a
-              href={waLink(`Hello ${SITE.name}! I'm looking for a bike for a longer trip — can you help?`)}
+              href={waHref(
+                settings.whatsapp_number,
+                `Hello ${settings.business_name}! I'm looking for a bike for a longer trip — can you help?`,
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-sunset underline-offset-4 hover:underline"

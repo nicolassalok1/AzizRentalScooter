@@ -1,10 +1,15 @@
+import { useSettings, waHref } from '../lib/hooks'
 import { WhatsAppIcon } from './icons'
-import { DEFAULT_WA_MESSAGE, waLink } from '../site.config'
 
 export function WhatsAppFab() {
+  const { settings } = useSettings()
+
   return (
     <a
-      href={waLink(DEFAULT_WA_MESSAGE)}
+      href={waHref(
+        settings.whatsapp_number,
+        `Hello ${settings.business_name}! I'd like to rent a scooter.`,
+      )}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

@@ -1,13 +1,14 @@
 import { WhatsAppIcon } from './icons'
 import { Reveal } from './Reveal'
-import { DEFAULT_WA_MESSAGE, waLink } from '../site.config'
+import { useSettings, waHref } from '../lib/hooks'
 
 export function CtaBanner() {
+  const { settings } = useSettings()
+
   return (
     <section className="px-5 py-20 lg:px-8 lg:py-24">
       <Reveal className="mx-auto max-w-6xl">
         <div className="relative overflow-hidden rounded-[28px] bg-teal-deep px-7 py-14 text-center text-ivory shadow-lift sm:px-12 lg:py-20">
-          {/* Décor */}
           <div
             aria-hidden="true"
             className="absolute -left-20 -top-24 size-72 rounded-full opacity-70"
@@ -22,8 +23,18 @@ export function CtaBanner() {
             viewBox="0 0 300 120"
             fill="none"
           >
-            <path d="M0 40c25-20 50-20 75 0s50 20 75 0 50-20 75 0 50 20 75 0" stroke="var(--color-ivory)" strokeWidth="9" strokeLinecap="round" />
-            <path d="M0 90c25-20 50-20 75 0s50 20 75 0 50-20 75 0 50 20 75 0" stroke="var(--color-sunset)" strokeWidth="9" strokeLinecap="round" />
+            <path
+              d="M0 40c25-20 50-20 75 0s50 20 75 0 50-20 75 0 50 20 75 0"
+              stroke="var(--color-ivory)"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M0 90c25-20 50-20 75 0s50 20 75 0 50-20 75 0 50 20 75 0"
+              stroke="var(--color-sunset)"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
           </svg>
 
           <p className="overline-chip relative text-amber">Ready when you are</p>
@@ -31,18 +42,27 @@ export function CtaBanner() {
             Your scooter, delivered in <em className="headline-italic text-amber">~30 minutes.</em>
           </h2>
           <p className="relative mx-auto mt-5 max-w-[48ch] text-ivory/80">
-            Send us a message with your dates and where you're staying in Kuta — we'll confirm in
-            minutes and bring the bike to your door.
+            Book online in a minute with a {settings.deposit_percent}% deposit, or send us a message
+            — we answer fast and bring the bike to your door.
           </p>
-          <div className="relative mt-9">
+          <div className="relative mt-9 flex flex-wrap justify-center gap-3">
             <a
-              href={waLink(DEFAULT_WA_MESSAGE)}
+              href="#scooters"
+              className="inline-flex items-center gap-2.5 rounded-full bg-amber px-8 py-4 font-semibold text-ink shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
+            >
+              Check availability
+            </a>
+            <a
+              href={waHref(
+                settings.whatsapp_number,
+                `Hello ${settings.business_name}! I'd like to rent a scooter.`,
+              )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-full bg-wa px-8 py-4 font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-wa-deep hover:shadow-lift"
+              className="inline-flex items-center gap-2.5 rounded-full border border-ivory/25 px-8 py-4 font-semibold text-ivory transition-all hover:border-wa hover:bg-wa"
             >
               <WhatsAppIcon className="size-5" />
-              Book on WhatsApp
+              WhatsApp us
             </a>
           </div>
         </div>

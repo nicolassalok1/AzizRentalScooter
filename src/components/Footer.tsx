@@ -1,18 +1,21 @@
 import { ArrowUp } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { FacebookIcon, InstagramIcon } from './icons'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
-import { SITE } from '../site.config'
+import { useSettings } from '../lib/hooks'
 
 const NAV = [
-  { href: '#scooters', label: 'Scooters' },
-  { href: '#advantages', label: 'Advantages' },
-  { href: '#reviews', label: 'Reviews' },
-  { href: '#about', label: 'About us' },
-  { href: '#location', label: 'Our location' },
+  { href: '/#scooters', label: 'Scooters' },
+  { href: '/#advantages', label: 'Advantages' },
+  { href: '/#reviews', label: 'Reviews' },
+  { href: '/#about', label: 'About us' },
+  { href: '/#location', label: 'Our location' },
 ]
 
 export function Footer() {
+  const { settings } = useSettings()
+
   return (
     <footer className="bg-teal-deep text-ivory">
       <Reveal>
@@ -22,11 +25,11 @@ export function Footer() {
             <p className="mt-5 max-w-[36ch] leading-relaxed text-ivory/70">
               We don't just rent scooters — we're your gateway to the beauty of South Lombok.
             </p>
-            {(SITE.socials.instagram || SITE.socials.facebook) && (
+            {(settings.instagram || settings.facebook) && (
               <div className="mt-6 flex gap-3">
-                {SITE.socials.instagram && (
+                {settings.instagram && (
                   <a
-                    href={SITE.socials.instagram}
+                    href={settings.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
@@ -35,9 +38,9 @@ export function Footer() {
                     <InstagramIcon className="size-5" />
                   </a>
                 )}
-                {SITE.socials.facebook && (
+                {settings.facebook && (
                   <a
-                    href={SITE.socials.facebook}
+                    href={settings.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook"
@@ -66,10 +69,10 @@ export function Footer() {
           <div>
             <p className="overline-chip text-amber">Contact</p>
             <address className="mt-4 space-y-2.5 not-italic text-ivory/80">
-              <p>{SITE.address.line1}</p>
-              <p>{SITE.address.line2}</p>
-              <p className="pt-2 font-semibold text-ivory">{SITE.phoneDisplay}</p>
-              {SITE.email && <p>{SITE.email}</p>}
+              <p>{settings.address_line1}</p>
+              <p>{settings.address_line2}</p>
+              <p className="pt-2 font-semibold text-ivory">{settings.phone_display}</p>
+              {settings.email && <p>{settings.email}</p>}
             </address>
           </div>
         </div>
@@ -78,15 +81,23 @@ export function Footer() {
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 lg:px-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/50">
-            © {new Date().getFullYear()} {SITE.name} · Kuta Lombok, Indonesia
+            © {new Date().getFullYear()} {settings.business_name} · Kuta Lombok, Indonesia
           </p>
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/60 transition-colors hover:text-amber"
-          >
-            Back to top
-            <ArrowUp className="size-3.5" />
-          </a>
+          <div className="flex items-center gap-5">
+            <Link
+              to="/admin"
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/40 transition-colors hover:text-amber"
+            >
+              Staff
+            </Link>
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/60 transition-colors hover:text-amber"
+            >
+              Back to top
+              <ArrowUp className="size-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { WhatsAppIcon } from './icons'
-import { DEFAULT_WA_MESSAGE, SITE, waLink } from '../site.config'
+import { useSettings, waHref } from '../lib/hooks'
 
 const LINKS = [
-  { href: '#scooters', label: 'Scooters' },
-  { href: '#advantages', label: 'Advantages' },
-  { href: '#reviews', label: 'Reviews' },
-  { href: '#about', label: 'About' },
-  { href: '#location', label: 'Location' },
+  { href: '/#scooters', label: 'Scooters' },
+  { href: '/#advantages', label: 'Advantages' },
+  { href: '/#reviews', label: 'Reviews' },
+  { href: '/#about', label: 'About' },
+  { href: '/#location', label: 'Location' },
 ]
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const { settings } = useSettings()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -29,6 +31,11 @@ export function Nav() {
       document.body.style.overflow = ''
     }
   }, [open])
+
+  const bookHref = waHref(
+    settings.whatsapp_number,
+    `Hello ${settings.business_name}! I'd like to rent a scooter.`,
+  )
 
   return (
     <>
@@ -55,15 +62,13 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a
-              href={waLink(DEFAULT_WA_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-full bg-wa px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-all hover:bg-wa-deep hover:shadow-lift sm:inline-flex"
+            <Link
+              to="/"
+              hash="scooters"
+              className="hidden rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory shadow-card transition-all hover:bg-teal-deep hover:shadow-lift sm:inline-flex"
             >
-              <WhatsAppIcon className="size-4" />
-              Book now
-            </a>
+              Book online
+            </Link>
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -76,7 +81,7 @@ export function Nav() {
         </div>
       </header>
 
-      {/* Mobile overlay menu */}
+      {/* Menu plein écran (mobile) */}
       <div
         className={`fixed inset-0 z-[70] bg-teal-deep text-ivory transition-all duration-400 lg:hidden ${
           open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
@@ -111,17 +116,23 @@ export function Nav() {
             </a>
           ))}
         </nav>
-        <div className="absolute inset-x-0 bottom-0 p-7">
+        <div className="absolute inset-x-0 bottom-0 space-y-3 p-7">
           <a
-            href={waLink(DEFAULT_WA_MESSAGE)}
+            href="/#scooters"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center rounded-full bg-amber py-4 font-semibold text-ink"
+          >
+            Book online
+          </a>
+          <a
+            href={bookHref}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2.5 rounded-full bg-wa py-4 font-semibold text-white"
           >
             <WhatsAppIcon className="size-5" />
-            Book on WhatsApp
+            Ask on WhatsApp
           </a>
-          <p className="overline-chip mt-4 text-center text-ivory/50">{SITE.tagline}</p>
         </div>
       </div>
     </>

@@ -4,16 +4,35 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
+
+import { AuthProvider } from './lib/auth'
+import { SearchProvider } from './lib/search'
+
 import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { WhatsAppFab } from './components/WhatsAppFab'
-import { HomePage } from './pages/Home'
 
-function RootLayout() {
+import { HomePage } from './pages/Home'
+import { BookingPage } from './pages/BookingPage'
+import { BookingStatusPage } from './pages/BookingStatusPage'
+
+import { AdminLayout } from './admin/AdminLayout'
+import { AdminLoginPage } from './admin/LoginPage'
+import { DashboardPage } from './admin/DashboardPage'
+import { SchedulePage } from './admin/SchedulePage'
+import { BookingsPage } from './admin/BookingsPage'
+import { FleetPage } from './admin/FleetPage'
+import { SettingsPage } from './admin/SettingsPage'
+
+/* ─────────────────────────── Layouts ─────────────────────────── */
+
+function PublicLayout() {
   return (
     <div className="grain min-h-screen">
       <Nav />
@@ -26,17 +45,115 @@ function RootLayout() {
   )
 }
 
-const rootRoute = createRootRoute({ component: RootLayout })
+function NotFound() {
+  return (
+    <div className="grid min-h-screen place-items-center bg-ivory px-5 text-center">
+      <div>
+        <p className="overline-chip text-sunset">404</p>
+        <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight">
+          Wrong turn<span className="text-sunset">.</span>
+        </h1>
+        <p className="mt-3 text-ink-soft">This page isn't on our map of Lombok.</p>
+        <Link
+          to="/"
+          className="mt-8 inline-block rounded-full bg-ink px-7 py-3.5 font-semibold text-ivory transition-colors hover:bg-teal-deep"
+        >
+          Back to the fleet
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+/* ─────────────────────────── Routes ──────────────────────────── */
+
+const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound })
+
+// Layout public sans segment d'URL : les enfants portent le chemin complet
+const publicLayoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'public',
+  component: PublicLayout,
+})
 
 const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => publicLayoutRoute,
   path: '/',
   component: HomePage,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute])
+const bookRoute = createRoute({
+  getParentRoute: () => publicLayoutRoute,
+  path: '/book/$slug',
+  component: BookingPage,
+  validateSearch: (search: Record<string, unknown>): { start?: string; end?: string } => ({
+    start: typeof search.start === 'string' ? search.start : undefined,
+    end: typeof search.end === 'string' ? search.end : undefined,
+  }),
+})
 
-const router = createRouter({ routeTree })
+const bookingStatusRoute = createRoute({
+  getParentRoute: () => publicLayoutRoute,
+  path: '/booking/$reference',
+  component: BookingStatusPage,
+})
+
+// Back-office
+const adminLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/login',
+  component: AdminLoginPage,
+})
+
+const adminLayoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'admin',
+  component: AdminLayout,
+})
+
+const adminIndexRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin',
+  component: DashboardPage,
+})
+const adminScheduleRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/schedule',
+  component: SchedulePage,
+})
+const adminBookingsRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/bookings',
+  component: BookingsPage,
+})
+const adminFleetRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/fleet',
+  component: FleetPage,
+})
+const adminSettingsRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: '/admin/settings',
+  component: SettingsPage,
+})
+
+const routeTree = rootRoute.addChildren([
+  publicLayoutRoute.addChildren([indexRoute, bookRoute, bookingStatusRoute]),
+  adminLoginRoute,
+  adminLayoutRoute.addChildren([
+    adminIndexRoute,
+    adminScheduleRoute,
+    adminBookingsRoute,
+    adminFleetRoute,
+    adminSettingsRoute,
+  ]),
+])
+
+const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent',
+  scrollRestoration: true,
+})
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -44,8 +161,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { refetchOnWindowFocus: false, retry: 1 },
+  },
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <SearchProvider>
+          <RouterProvider router={router} />
+        </SearchProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   </StrictMode>,
 )

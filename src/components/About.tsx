@@ -1,7 +1,7 @@
 import { Compass, MapPinned, UtensilsCrossed, Waves } from 'lucide-react'
 import { SunWaves } from './icons'
 import { Reveal } from './Reveal'
-import { SITE } from '../site.config'
+import { useSettings } from '../lib/hooks'
 
 const TIPS = [
   { icon: Waves, label: 'Surf spots' },
@@ -11,6 +11,8 @@ const TIPS = [
 ]
 
 export function About() {
+  const { settings } = useSettings()
+
   return (
     <section id="about" className="scroll-mt-20 py-20 lg:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8">
@@ -54,7 +56,7 @@ export function About() {
           </Reveal>
           <Reveal delay={110}>
             <p className="mt-6 leading-relaxed text-ink-soft">
-              {SITE.name} is run by a team born and raised in South Lombok, with more than a
+              {settings.business_name} is run by a team born and raised in South Lombok, with more than a
               decade spent welcoming travellers to our corner of the island. We started with a
               couple of scooters and one simple idea: renting a bike here should be as easy as
               sending a message.

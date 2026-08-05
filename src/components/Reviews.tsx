@@ -1,8 +1,11 @@
 import { REVIEWS } from '../data/reviews'
 import { StarIcon } from './icons'
 import { Reveal } from './Reveal'
+import { useSettings } from '../lib/hooks'
 
 export function Reviews() {
+  const { settings } = useSettings()
+
   return (
     <section id="reviews" className="relative scroll-mt-20 overflow-hidden bg-teal-deep py-20 text-ivory lg:py-28">
       {/* Guillemet décoratif géant */}
@@ -25,7 +28,7 @@ export function Reviews() {
           </Reveal>
           <Reveal delay={120}>
             <div className="inline-flex items-center gap-3 rounded-full bg-ivory px-5 py-3 text-ink shadow-card">
-              <span className="font-display text-2xl font-semibold leading-none">4.9</span>
+              <span className="font-display text-2xl font-semibold leading-none">{settings.google_rating}</span>
               <span className="flex text-amber" aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <StarIcon key={i} className="size-4" />

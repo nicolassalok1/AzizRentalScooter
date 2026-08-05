@@ -1,13 +1,15 @@
-# Aziz Scooter Rental — Site vitrine
+# Aziz Scooter Rental
 
-Rework du site du client (location de scooters à Kuta Lombok), rebrandé **Aziz Scooter Rental**. One-page marketing : hero, avantages, flotte de 14 scooters avec réservation WhatsApp, avis, à propos, localisation.
+Site de location de scooters à Kuta Lombok : vitrine + réservation en ligne avec paiement d'acompte + back-office de gestion de flotte.
 
 ## Stack
 
-- **React 19** + **TypeScript** + **Vite**
-- **TanStack Router** (code-based, une route `/` — prêt à évoluer en multi-pages)
-- **Tailwind CSS v4** (plugin Vite, design tokens dans `src/index.css`)
-- **lucide-react** pour les icônes
+| Couche | Techno |
+|---|---|
+| Front | React 19, TypeScript, Vite, TanStack Router, TanStack Query, Tailwind v4 |
+| Back | Supabase (Postgres + Auth + RLS + Edge Functions Deno) |
+| Paiement | Midtrans Snap (acompte 30 %, solde en cash à la livraison) |
+| Hébergement | Vercel (build statique) |
 
 ## Démarrer
 
@@ -15,26 +17,95 @@ Rework du site du client (location de scooters à Kuta Lombok), rebrandé **Aziz
 npm install
 npm run dev       # http://localhost:5173
 npm run build     # build de prod dans dist/
-npm run preview   # sert le build
 ```
 
-## ⚠️ À faire avant la mise en ligne
+Le build lance `scripts/fetch-images.mjs`, qui récupère les photos produits, détoure le fond blanc (sharp) et les convertit en WebP dans `public/scooters/`.
 
-1. **Coordonnées** — tout est centralisé dans `src/site.config.ts` :
-   - `whatsappNumber` (format international sans `+`, ex. `62813XXXXXXX`) — alimente TOUS les boutons de réservation
-   - `phoneDisplay`, `email`, `mapsLink`, `mapsEmbedSrc`, `socials`
-2. **Avis clients** — `src/data/reviews.ts` contient des avis d'exemple. Les remplacer par les vrais avis Google du client.
-3. **Photo "À propos"** — le bloc visuel de la section About est une illustration ; remplacer par une vraie photo d'Aziz si dispo.
-4. **Note Google (4.9)** — affichée dans le hero et la section Reviews ; ajuster à la vraie note.
+## Connexion au back-office
 
-## Données de la flotte
+`/admin` — compte propriétaire créé :
 
-`src/data/scooters.ts` — les 14 modèles avec prix/jour, cylindrée, type de clé, coffre, freins (repris des fiches fournies par le client). Les photos détourées (fond transparent) sont dans `public/scooters/`.
+- **Email** : `nicolas93pelletier@gmail.com`
+- **Mot de passe** : `AzizLombok2026!` → **à changer immédiatement** (Supabase → Authentication → Users)
 
-## Design
+Pour ajouter un employé : il crée un compte, puis passer son `role` de `pending` à `staff` dans la table `profiles`. Tant que le rôle est `pending`, il n'a accès à aucune donnée (RLS).
 
-Direction « Tropic Editorial » : fond ivoire/sable, teal profond `#0c4a42`, orange sunset `#e8632c`, ambre `#f5a524`. Typo : **Fraunces** (titres), **Instrument Sans** (texte), **IBM Plex Mono** (specs/labels). Tokens modifiables dans `@theme` (`src/index.css`).
+## Base de données
+
+Projet Supabase : `aziz-scooter-rental` (région Singapour, `ktqqkrsnrlbhevmuarny`).
+
+| Table | Rôle |
+|---|---|
+| `models` | Catalogue des 14 modèles (public en lecture) |
+| `vehicles` | Exemplaires physiques, une ligne par plaque (**privé**, staff seulement) |
+| `bookings` | Réservations (**privé** — données personnelles, aucune lecture publique) |
+| `maintenance_blocks` | Immobilisations atelier / usage perso |
+| `settings` | Coordonnées et règles commerciales, éditables depuis `/admin/settings` |
+| `profiles` | Utilisateurs du back-office et leur rôle |
+
+### Le point critique : pas de double réservation
+
+Une contrainte d'exclusion GiST rend le double-booking **impossible au niveau de la base**, même en cas de requêtes simultanées :
+
+```sql
+exclude using gist (vehicle_id with =, period with &&)
+  where (status in ('pending_payment', 'confirmed', 'active'))
+```
+
+`period` est une colonne générée (`daterange(start_date, end_date, '[]')`). Si deux clients réservent le dernier scooter à la même seconde, Postgres rejette le second insert (`23P01`) et l'Edge Function réessaie automatiquement avec un autre exemplaire, ou renvoie « plus de disponibilité ».
+
+### Fonctions SQL
+
+- `check_availability(start, end)` → nombre d'exemplaires libres par modèle. `SECURITY DEFINER` : le public obtient les compteurs **sans jamais voir** la table `vehicles`.
+- `model_day_availability(model_id, from, to)` → dispo jour par jour.
+- `find_available_vehicle(model_id, start, end)` → choisit l'exemplaire le moins sollicité (lissage de l'usure). Réservée au `service_role`.
+- `lookup_booking(reference, email)` → suivi client sans authentification, référence **et** email requis.
+- `expire_stale_bookings()` → libère les créneaux non payés au bout de 2 h.
+
+## Edge Functions
+
+### `create-booking` (public)
+Valide les dates, relit les tarifs **côté serveur** (le prix n'est jamais fixé par le client), affecte un véhicule, calcule l'acompte, crée la réservation puis ouvre une transaction Midtrans Snap. Renvoie l'URL de paiement.
+
+Si `MIDTRANS_SERVER_KEY` est absent, la réservation est quand même enregistrée et le site bascule sur une confirmation WhatsApp — le tunnel reste utilisable sans compte marchand.
+
+### `midtrans-webhook` (public, signé)
+Vérifie la signature `sha512(order_id + status_code + gross_amount + server_key)` en comparaison à temps constant, contrôle que le montant encaissé correspond bien à l'acompte attendu, puis met à jour le statut. Idempotent : une notification rejouée ne change rien.
+
+## ⚠️ À faire avant l'ouverture au public
+
+1. **Coordonnées** — tout se règle dans `/admin/settings` (numéro WhatsApp, téléphone, email, lien Maps, réseaux, zones de livraison, % d'acompte, prix du rack de surf). Plus aucune valeur en dur dans le code.
+2. **Clés Midtrans** — dans Supabase → Edge Functions → Secrets :
+   ```
+   MIDTRANS_SERVER_KEY=Mid-server-xxxxx
+   MIDTRANS_CLIENT_KEY=Mid-client-xxxxx
+   MIDTRANS_IS_PRODUCTION=false        # true en production
+   SITE_URL=https://aziz-scooter-rental.vercel.app
+   ```
+   Puis dans le dashboard Midtrans → Settings → Configuration → **Payment Notification URL** :
+   `https://ktqqkrsnrlbhevmuarny.supabase.co/functions/v1/midtrans-webhook`
+3. **Flotte réelle** — les 23 véhicules sont des exemples avec des plaques générées. Corriger les vraies plaques dans `/admin/fleet`.
+4. **Avis clients** — `src/data/reviews.ts` contient des avis d'exemple, à remplacer par les vrais avis Google.
+5. **Mot de passe admin** et activation de la protection contre les mots de passe compromis (Supabase → Authentication → Policies).
+
+## Structure
+
+```
+src/
+├── lib/          supabase, types, api, hooks, auth, search (contexte dates)
+├── components/   sections publiques + DateRangeBar
+├── pages/        Home, BookingPage (tunnel), BookingStatusPage (suivi)
+├── admin/        AdminLayout, Login, Dashboard, Schedule, Bookings, Fleet, Settings
+└── data/         catalogue de repli hors-ligne + avis
+scripts/
+└── fetch-images.mjs   pipeline images au build
+```
 
 ## Déploiement
 
-Build statique classique (`dist/`) : Vercel, Netlify, Cloudflare Pages ou n'importe quel hébergeur statique. Aucune variable d'environnement requise.
+Build statique classique. Variables d'environnement optionnelles (des valeurs par défaut publiques sont intégrées, la sécurité reposant entièrement sur les RLS) :
+
+```
+VITE_SUPABASE_URL=https://ktqqkrsnrlbhevmuarny.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_…
+```

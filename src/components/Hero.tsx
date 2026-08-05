@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react'
 import { ArrowDown } from 'lucide-react'
-import { StarIcon, WhatsAppIcon } from './icons'
+import { StarIcon } from './icons'
 import { Reveal } from './Reveal'
-import { DEFAULT_WA_MESSAGE, SITE, waLink } from '../site.config'
+import { DateRangeBar } from './DateRangeBar'
+import { useSettings } from '../lib/hooks'
 
 const COLLAGE = [
   {
@@ -31,9 +33,10 @@ const COLLAGE = [
 ]
 
 export function Hero() {
+  const { settings } = useSettings()
+
   return (
     <section id="top" className="relative overflow-hidden pt-[72px]">
-      {/* Décor : soleil + vagues */}
       <div
         aria-hidden="true"
         className="absolute -right-16 -top-16 size-[260px] rounded-full opacity-90 blur-2xl sm:-right-24 sm:-top-24 sm:size-[420px]"
@@ -48,12 +51,21 @@ export function Hero() {
         viewBox="0 0 520 120"
         fill="none"
       >
-        <path d="M0 30c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 40-26 40-26" stroke="var(--color-teal-deep)" strokeWidth="10" strokeLinecap="round" />
-        <path d="M0 80c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 40-26 40-26" stroke="var(--color-sunset)" strokeWidth="10" strokeLinecap="round" />
+        <path
+          d="M0 30c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 40-26 40-26"
+          stroke="var(--color-teal-deep)"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <path
+          d="M0 80c40-26 80-26 120 0s80 26 120 0 80-26 120 0 80 26 120 0 40-26 40-26"
+          stroke="var(--color-sunset)"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
       </svg>
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-8 lg:pb-28 lg:pt-16">
-        {/* Texte */}
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-16">
         <div>
           <Reveal>
             <p className="overline-chip inline-flex items-center gap-2 rounded-full border border-sunset/30 bg-sunset/10 px-4 py-2 text-sunset">
@@ -78,29 +90,28 @@ export function Hero() {
             </p>
           </Reveal>
 
-          <Reveal delay={270}>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a
-                href={waLink(DEFAULT_WA_MESSAGE)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 rounded-full bg-wa px-7 py-4 font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-wa-deep hover:shadow-lift"
-              >
-                <WhatsAppIcon className="size-5" />
-                Book on WhatsApp
-              </a>
-              <a
-                href="#scooters"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-4 font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
-              >
-                See the fleet
-                <ArrowDown className="size-4" />
-              </a>
+          <Reveal delay={250}>
+            <div className="mt-8">
+              <DateRangeBar
+                onSearch={() =>
+                  document.getElementById('scooters')?.scrollIntoView({ behavior: 'smooth' })
+                }
+              />
             </div>
           </Reveal>
 
-          <Reveal delay={360}>
-            <dl className="mt-11 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Reveal delay={320}>
+            <a
+              href="#scooters"
+              className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-sunset"
+            >
+              Or browse the whole fleet
+              <ArrowDown className="size-3.5" />
+            </a>
+          </Reveal>
+
+          <Reveal delay={380}>
+            <dl className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
               <div>
                 <dt className="sr-only">Rating</dt>
                 <dd className="flex items-center gap-1.5">
@@ -109,14 +120,18 @@ export function Hero() {
                       <StarIcon key={i} className="size-4" />
                     ))}
                   </span>
-                  <span className="font-display text-lg font-semibold">4.9</span>
+                  <span className="font-display text-lg font-semibold">
+                    {settings.google_rating}
+                  </span>
                 </dd>
                 <dd className="overline-chip mt-1 text-ink-soft/80">Google reviews</dd>
               </div>
               <div className="h-9 w-px bg-ink/10" aria-hidden="true" />
               <div>
-                <dd className="font-display text-lg font-semibold">14 bikes</dd>
-                <dd className="overline-chip mt-1 text-ink-soft/80">Serviced weekly</dd>
+                <dd className="font-display text-lg font-semibold">
+                  {settings.deposit_percent}% deposit
+                </dd>
+                <dd className="overline-chip mt-1 text-ink-soft/80">Rest on delivery</dd>
               </div>
               <div className="h-9 w-px bg-ink/10" aria-hidden="true" />
               <div>
@@ -127,14 +142,13 @@ export function Hero() {
           </Reveal>
         </div>
 
-        {/* Collage éditorial */}
         <Reveal delay={200} className="relative mx-auto w-full max-w-[480px]">
           <div className="relative aspect-[10/9]">
             {COLLAGE.map((c) => (
               <figure
                 key={c.caption}
                 className={`animate-float absolute rounded-2xl border border-ink/5 bg-shell p-4 shadow-card ${c.className}`}
-                style={{ '--float-rot': c.floatRot, animationDelay: c.delay } as React.CSSProperties}
+                style={{ '--float-rot': c.floatRot, animationDelay: c.delay } as CSSProperties}
               >
                 <div className="grid aspect-[4/3] place-items-center rounded-lg bg-white p-2">
                   <img
@@ -153,13 +167,12 @@ export function Hero() {
               </figure>
             ))}
 
-            {/* Étiquette libre */}
             <span className="absolute -left-3 top-0 z-40 rotate-[-8deg] rounded-lg bg-teal-deep px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory shadow-card">
               from 75K/day
             </span>
           </div>
           <p className="overline-chip mt-6 text-center text-ink-soft/70">
-            {SITE.freeDeliveryAreas.join(' · ')}
+            {settings.free_delivery_areas.join(' · ')}
           </p>
         </Reveal>
       </div>
