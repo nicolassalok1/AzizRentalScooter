@@ -20,14 +20,15 @@ Options -Indexes
   # 2. La racine sert le build.
   RewriteRule ^$ dist/index.html [L]
 
-  # 3. Fichier réellement présent dans le build (assets, images, robots.txt…).
-  #    On teste via %{REQUEST_URI} et non via la backreference $1 de la règle
-  #    suivante : LiteSpeed, le serveur d'Hostinger, ne résout pas $1 dans une
-  #    RewriteCond, et toutes les requêtes retombaient alors sur le fallback
-  #    SPA -- le bundle JS était servi en text/html.
-  RewriteCond %{REQUEST_URI} !^/dist/
-  RewriteCond %{DOCUMENT_ROOT}/dist%{REQUEST_URI} -f
-  RewriteRule ^(.+)$ dist/$1 [L]
+  # 3. Fichiers statiques du build, routés par extension.
+  #
+  #    Surtout pas de test filesystem ici : les variantes
+  #    `RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f` et `...dist%{REQUEST_URI} -f`
+  #    ne matchent jamais chez Hostinger (LiteSpeed). Toutes les requêtes
+  #    retombaient alors sur le fallback SPA et le bundle JS était servi en
+  #    text/html, ce qui laisse la page blanche. Le routage par extension est
+  #    déterministe et ne dépend d'aucune variable serveur.
+  RewriteRule ^(.+\.(?:js|css|map|webp|png|jpe?g|svg|avif|ico|txt|xml|json|woff2?|ttf))$ dist/$1 [L]
 
   # 4. Tout le reste retombe sur l'app : le routing est côté client
   #    (TanStack Router). Sans cette règle, /fleet renvoie un 404 Apache.
