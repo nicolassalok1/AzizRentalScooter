@@ -73,7 +73,10 @@ function ScooterCard({
     { icon: KeyRound, label: model.keyless ? 'Keyless start' : 'Normal key' },
     { icon: Package, label: `${model.luggage_liters} L luggage box` },
     { icon: Lock, label: 'Extra double lock' },
-    { icon: Disc3, label: model.front_rear_disc ? 'Front & rear disc brake' : 'Front disc brake' },
+    {
+      icon: Disc3,
+      label: model.front_rear_disc ? 'Front & rear disc brake' : 'Front disc brake',
+    },
   ]
 
   return (
@@ -121,69 +124,79 @@ function ScooterCard({
             ))}
           </ul>
 
-          <div className="ticket-divider mt-5" aria-hidden="true" />
+          {/* mt-auto : le bloc prix + bouton reste collé au bas de la carte,
+              sinon il flotte à des hauteurs différentes selon la longueur du
+              nom du modèle et les cartes d'une même ligne se désalignent. */}
+          <div className="mt-auto pt-5">
+            <div className="ticket-divider" aria-hidden="true" />
 
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <p>
-              <span className="font-display text-[26px] font-semibold leading-none">
-                {formatIDRShort(model.price_per_day)}
-              </span>
-              <span className="ml-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft">
-                IDR/day
-              </span>
-            </p>
-
-            <div className="flex items-center gap-2">
-              {/* En mode cash only le CTA principal est déjà WhatsApp :
-                  un second bouton vert ferait doublon. */}
-              {settings.online_booking_enabled && (
-                <a
-                  href={waHref(
-                    settings.whatsapp_number,
-                    `Hello ${settings.business_name}! I have a question about the ${model.name}.`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Ask about the ${model.name} on WhatsApp`}
-                  className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-wa-deep transition-colors hover:border-wa hover:bg-wa hover:text-white"
-                >
-                  <WhatsAppIcon className="size-4" />
-                </a>
-              )}
-
-              {soldOut ? (
-                <span className="rounded-full bg-ink/10 px-4 py-2.5 text-sm font-semibold text-ink-soft">
-                  Booked
+            {/* flex-wrap : en grille 4 colonnes le prix et le bouton ne tiennent
+                plus sur une ligne et débordaient du padding de la carte. */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+              <p className="shrink-0">
+                <span className="font-display text-[26px] font-semibold leading-none">
+                  {formatIDRShort(model.price_per_day)}
                 </span>
-              ) : settings.online_booking_enabled ? (
-                <Link
-                  to="/book/$slug"
-                  params={{ slug: model.slug }}
-                  search={
-                    isActive
-                      ? { start: startDate ?? undefined, end: endDate ?? undefined }
-                      : {}
-                  }
-                  className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory transition-all hover:bg-teal-deep hover:shadow-card"
-                >
-                  Book
-                </Link>
-              ) : (
-                <a
-                  href={waHref(
-                    settings.whatsapp_number,
-                    `Hello ${settings.business_name}! I'd like to book the ${model.name}` +
-                      (isActive ? ` from ${startDate} to ${endDate}` : '') +
-                      `.\n\nWhere I'm staying in Kuta: `,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-wa-deep hover:shadow-card"
-                >
-                  <WhatsAppIcon className="size-4" />
-                  Reserve
-                </a>
-              )}
+                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft">
+                  IDR/day
+                </span>
+              </p>
+
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {/* En mode cash only le CTA principal est déjà WhatsApp :
+                  un second bouton vert ferait doublon. */}
+                {settings.online_booking_enabled && (
+                  <a
+                    href={waHref(
+                      settings.whatsapp_number,
+                      `Hello ${settings.business_name}! I have a question about the ${model.name}.`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Ask about the ${model.name} on WhatsApp`}
+                    className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-wa-deep transition-colors hover:border-wa hover:bg-wa hover:text-white"
+                  >
+                    <WhatsAppIcon className="size-4" />
+                  </a>
+                )}
+
+                {soldOut ? (
+                  <span className="rounded-full bg-ink/10 px-4 py-2.5 text-sm font-semibold text-ink-soft">
+                    Booked
+                  </span>
+                ) : settings.online_booking_enabled ? (
+                  <Link
+                    to="/book/$slug"
+                    params={{ slug: model.slug }}
+                    search={
+                      isActive
+                        ? {
+                            start: startDate ?? undefined,
+                            end: endDate ?? undefined,
+                          }
+                        : {}
+                    }
+                    className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ivory transition-all hover:bg-teal-deep hover:shadow-card"
+                  >
+                    Book
+                  </Link>
+                ) : (
+                  <a
+                    href={waHref(
+                      settings.whatsapp_number,
+                      `Hello ${settings.business_name}! I'd like to book the ${model.name}` +
+                        (isActive ? ` from ${startDate} to ${endDate}` : '') +
+                        `.\n\nWhere I'm staying in Kuta: `,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-wa-deep hover:shadow-card"
+                  >
+                    <WhatsAppIcon className="size-4" />
+                    Reserve
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -204,10 +217,7 @@ export function Fleet() {
 
   // Mémoïsé : sans ça `list` est une nouvelle référence à chaque rendu et
   // les useMemo en aval ne mémoïsent plus rien (14 cartes re-triées pour rien).
-  const list = useMemo(
-    () => models ?? (isError ? FALLBACK_MODELS : []),
-    [models, isError],
-  )
+  const list = useMemo(() => models ?? (isError ? FALLBACK_MODELS : []), [models, isError])
 
   const visible = useMemo(() => {
     const byCategory = filter === 'all' ? list : list.filter((m) => m.category === filter)
@@ -249,8 +259,8 @@ export function Fleet() {
                 </>
               ) : (
                 <>
-                  Choose your dates to see exactly what's free, then reserve on WhatsApp. Payment
-                  is cash on delivery.
+                  Choose your dates to see exactly what's free, then reserve on WhatsApp. Payment is
+                  cash on delivery.
                 </>
               )}
             </p>
@@ -303,12 +313,7 @@ export function Fleet() {
             }`}
           >
             {visible.map((m, i) => (
-              <ScooterCard
-                key={m.slug}
-                model={m}
-                index={i}
-                availability={availability?.[m.slug]}
-              />
+              <ScooterCard key={m.slug} model={m} index={i} availability={availability?.[m.slug]} />
             ))}
           </div>
         )}

@@ -1,0 +1,6 @@
+# https://aziz-scooter-rental.vercel.app — mettre à jour si domaine custom
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://aziz-scooter-rental.vercel.app/sitemap.xml

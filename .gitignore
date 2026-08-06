@@ -8,9 +8,12 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
 dist-ssr
 *.local
+
+# dist/ est volontairement versionné : Hostinger clone le dépôt dans
+# public_html sans jamais lancer de build, donc ce qui est livré doit
+# déjà être compilé. Rebuilder (npm run build) avant chaque commit.
 
 # Editor directories and files
 .vscode/*
@@ -25,3 +28,8 @@ dist-ssr
 
 # Captures de contrôle
 /shots
+Scooters/
+PLAN-DE-CORRECTION-*.md
+_a_supprimer/
+graphify-out/
+.vercel/
