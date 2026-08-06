@@ -7,6 +7,12 @@
 #
 # Il remplace les sections "rewrites" et "headers" de vercel.json, qu'Apache
 # ignore totalement.
+#
+# ATTENTION avant de modifier les règles ci-dessous : en contexte .htaccess,
+# le jeu de règles est REJOUÉ sur l'URI déjà réécrite. Toute règle trop large
+# (typiquement un fallback en `^`) re-attrape les assets au second passage et
+# les sert en text/html — la page reste alors blanche. C'est pourquoi le
+# fallback ci-dessous est restreint aux chemins sans extension.
 
 Options -Indexes
 
@@ -20,23 +26,16 @@ Options -Indexes
   # 2. La racine sert le build.
   RewriteRule ^$ dist/index.html [L]
 
-  # 3. Fichiers statiques du build, routés par extension.
-  #
-  #    Surtout pas de test filesystem ici : les variantes
-  #    `RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f` et `...dist%{REQUEST_URI} -f`
-  #    ne matchent jamais chez Hostinger (LiteSpeed). Toutes les requêtes
-  #    retombaient alors sur le fallback SPA et le bundle JS était servi en
-  #    text/html, ce qui laisse la page blanche. Le routage par extension est
-  #    déterministe et ne dépend d'aucune variable serveur.
-  #    Le (?!dist/) est indispensable : en .htaccess le jeu de règles est
-  #    rejoué sur l'URI réécrite, donc sans lui dist/assets/x.js redeviendrait
-  #    dist/dist/assets/x.js à l'infini -> 500. La règle 4 n'a pas ce problème,
-  #    sa réécriture étant identique à son entrée, ce qui arrête la boucle.
-  RewriteRule ^(?!dist/)(.+\.(?:js|css|map|webp|png|jpe?g|svg|avif|ico|txt|xml|json|woff2?|ttf))$ dist/$1 [L]
+  # 3. Fichiers statiques du build. La liste est explicite et ne matche jamais
+  #    un chemin commençant par dist/, ce qui évite la boucle de réécriture.
+  #    Un nouveau fichier statique à la racine de dist/ doit être ajouté ici.
+  RewriteRule ^(assets/.+|scooters/.+|favicon\.svg|og\.png|robots\.txt|sitemap\.xml)$ dist/$1 [L]
 
-  # 4. Tout le reste retombe sur l'app : le routing est côté client
-  #    (TanStack Router). Sans cette règle, /fleet renvoie un 404 Apache.
-  RewriteRule ^ dist/index.html [L]
+  # 4. Fallback SPA, pour le routing client (TanStack Router) : /fleet,
+  #    /booking… Restreint aux chemins SANS extension, donc il ne peut pas
+  #    réattraper dist/assets/index-xxxx.js au second passage, et il s'arrête
+  #    de lui-même sur dist/index.html (qui contient un point).
+  RewriteRule ^[^.]*$ dist/index.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
