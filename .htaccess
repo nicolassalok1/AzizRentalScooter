@@ -21,7 +21,12 @@ Options -Indexes
   RewriteRule ^$ dist/index.html [L]
 
   # 3. Fichier réellement présent dans le build (assets, images, robots.txt…).
-  RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
+  #    On teste via %{REQUEST_URI} et non via la backreference $1 de la règle
+  #    suivante : LiteSpeed, le serveur d'Hostinger, ne résout pas $1 dans une
+  #    RewriteCond, et toutes les requêtes retombaient alors sur le fallback
+  #    SPA -- le bundle JS était servi en text/html.
+  RewriteCond %{REQUEST_URI} !^/dist/
+  RewriteCond %{DOCUMENT_ROOT}/dist%{REQUEST_URI} -f
   RewriteRule ^(.+)$ dist/$1 [L]
 
   # 4. Tout le reste retombe sur l'app : le routing est côté client
