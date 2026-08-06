@@ -28,7 +28,11 @@ Options -Indexes
   #    retombaient alors sur le fallback SPA et le bundle JS était servi en
   #    text/html, ce qui laisse la page blanche. Le routage par extension est
   #    déterministe et ne dépend d'aucune variable serveur.
-  RewriteRule ^(.+\.(?:js|css|map|webp|png|jpe?g|svg|avif|ico|txt|xml|json|woff2?|ttf))$ dist/$1 [L]
+  #    Le (?!dist/) est indispensable : en .htaccess le jeu de règles est
+  #    rejoué sur l'URI réécrite, donc sans lui dist/assets/x.js redeviendrait
+  #    dist/dist/assets/x.js à l'infini -> 500. La règle 4 n'a pas ce problème,
+  #    sa réécriture étant identique à son entrée, ce qui arrête la boucle.
+  RewriteRule ^(?!dist/)(.+\.(?:js|css|map|webp|png|jpe?g|svg|avif|ico|txt|xml|json|woff2?|ttf))$ dist/$1 [L]
 
   # 4. Tout le reste retombe sur l'app : le routing est côté client
   #    (TanStack Router). Sans cette règle, /fleet renvoie un 404 Apache.
