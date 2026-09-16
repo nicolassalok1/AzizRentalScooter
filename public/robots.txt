@@ -1,6 +1,6 @@
-# https://aziz-scooter-rental.vercel.app — mettre à jour si domaine custom
+# https://aziz-rental-scooter-kuta-lombok.com — domaine de production (Hostinger)
 User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://aziz-scooter-rental.vercel.app/sitemap.xml
+Sitemap: https://aziz-rental-scooter-kuta-lombok.com/sitemap.xml
