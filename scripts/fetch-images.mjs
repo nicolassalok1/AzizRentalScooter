@@ -8,6 +8,7 @@
  * en meilleure qualité si besoin : `node scripts/fetch-images.mjs`.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const BASE = 'https://tarascooterrental.com/wp-content/uploads'
@@ -20,6 +21,7 @@ const IMAGES = {
   'honda-vario-125': `${BASE}/2025/12/honda-vario-125-tara-scooter-rental-lombok.webp`,
   'vario-125-street': `${BASE}/2025/12/Honda-Vario-125-Street-tara-scooter-rental-lombok.webp`,
   'vario-160': `${BASE}/2025/06/vario-160cc-keyless-scooter-to-rent-kuta-lombok.webp`,
+  'yamaha-lexi': `${BASE}/2025/12/Lexi-155cc-tara-scooter-rental-lombok.webp`,
   'yamaha-nmax': `${BASE}/2025/03/yamaha-nmax-scooter-rental-kuta-lombok.webp`,
   'honda-pcx-160': `${BASE}/2025/12/Honda-PCX-160-tara-scooter-rental-lombok.webp`,
   'honda-adv': `${BASE}/2025/03/honda-adv-160cc-scooter-rental-kuta-lombok.webp`,
@@ -29,7 +31,7 @@ const IMAGES = {
   'yamaha-xmax': `${BASE}/2025/12/Yahama-Xmax-250-tara-scooter-rental-lombok-1.webp`,
 }
 
-const OUT_DIR = new URL('../public/scooters/', import.meta.url).pathname
+const OUT_DIR = fileURLToPath(new URL('../public/scooters/', import.meta.url))
 const NEAR_WHITE = 236
 
 /** Fond blanc (connecté aux bords) → alpha 0. Préserve les blancs intérieurs. */
@@ -143,7 +145,7 @@ if (failed.length) {
   failed = await runPass(failed)
 }
 if (failed.length) {
-  console.error(`${failed.length}/14 images failed — aborting build.`)
+  console.error(`${failed.length}/${Object.keys(IMAGES).length} images failed — aborting build.`)
   process.exit(1)
 }
-console.log('All 14 scooter images ready.')
+console.log(`All ${Object.keys(IMAGES).length} scooter images ready.`)

@@ -12,7 +12,7 @@ const SEED = [
     "title": "Scooter Rental",
     "overline": "Ride yourself",
     "tagline": "From IDR 75K per day",
-    "description": "Fourteen bikes, from little 110cc automatics to trail bikes and maxi scooters. Serviced between every rental and delivered free anywhere in Kuta.",
+    "description": "Fifteen bikes, from little 110cc automatics to trail bikes and maxi scooters. Serviced between every rental and delivered free anywhere in Kuta.",
     "bullets": [
       "Free delivery in the Kuta area",
       "Two SNI-certified helmets included",
@@ -77,7 +77,7 @@ const SEED = [
       "English-speaking instructor",
       "Price is per person"
     ],
-    "price_from": 250000,
+    "price_from": 450000,
     "price_unit": "/ person",
     "cta_label": "Book a lesson",
     "wa_message": "Hello! I'd like to book a scooter lesson.\n\nDate & time:\nPeople:\nRiding experience:",

@@ -9,7 +9,7 @@ const COLLAGE = [
   {
     image: '/scooters/yamaha-nmax.webp',
     caption: 'Yamaha N-Max',
-    price: '165K/day',
+    price: '200K/day',
     className: 'left-0 top-10 z-10 w-[54%] -rotate-[7deg]',
     floatRot: '-7deg',
     delay: '0s',
@@ -25,7 +25,7 @@ const COLLAGE = [
   {
     image: '/scooters/honda-crf-150.webp',
     caption: 'Honda CRF 150',
-    price: '200K/day',
+    price: '250K/day',
     className: 'bottom-0 left-[22%] z-30 w-[56%] -rotate-[2deg]',
     floatRot: '-2deg',
     delay: '-4.8s',

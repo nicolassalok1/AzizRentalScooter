@@ -67,7 +67,7 @@ export function About() {
               We don't just hand over keys. Ask us where the swell is working, which warung does
               the best ayam taliwang, or how to reach that beach that isn't on the maps yet —
               consider it included in the price. We're not a rental desk; we're your friends with
-              fourteen bikes.
+              fifteen bikes.
             </p>
           </Reveal>
           <Reveal delay={290}>
