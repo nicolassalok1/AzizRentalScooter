@@ -1,9 +1,10 @@
 # Aziz Scooter Rental — configuration Apache/LiteSpeed (Hostinger)
 #
 # Hostinger clone le dépôt tel quel dans public_html et ne lance aucun build
-# (son pipeline GitHub est prévu pour PHP/Composer). Ce fichier fait donc deux
-# choses : servir le contenu de dist/ comme s'il était la racine du site, et
-# masquer les sources qui seraient sinon publiquement lisibles.
+# (son pipeline GitHub est prévu pour PHP/Composer). Ce fichier fait donc trois
+# choses : rabattre www sur le domaine nu, servir le contenu de dist/ comme s'il
+# était la racine du site, et masquer les sources qui seraient sinon
+# publiquement lisibles.
 #
 # Il remplace les sections "rewrites" et "headers" de vercel.json, qu'Apache
 # ignore totalement.
@@ -18,6 +19,16 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # 0. www → apex, en 301. www et l'apex sont servis par le même public_html :
+  #    sans cette règle les deux répondent 200 et Google voit deux sites.
+  #    Elle doit rester la PREMIÈRE : placée après les réécritures internes,
+  #    %{REQUEST_URI} vaudrait déjà « dist/index.html » et la redirection
+  #    exposerait ce chemin. Pas de boucle possible — le Host ne change pas
+  #    d'une passe à l'autre, et le [R] termine la requête dès la première.
+  #    NE : %{REQUEST_URI} est déjà encodé, sans ça un %20 deviendrait %2520.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,NE,L]
 
   # 1. Les sources ne sont jamais servies.
   RewriteRule ^(src|scripts|supabase|node_modules|public)/ - [F,L]
