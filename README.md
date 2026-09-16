@@ -98,8 +98,10 @@ dans le hero et le bandeau final, et le garde-fou de l'Edge Function.
    MIDTRANS_SERVER_KEY=Mid-server-xxxxx
    MIDTRANS_CLIENT_KEY=Mid-client-xxxxx
    MIDTRANS_IS_PRODUCTION=false        # true en production
-   SITE_URL=https://aziz-scooter-rental.vercel.app
+   SITE_URL=https://aziz-rental-scooter-kuta-lombok.com   # doit suivre le domaine de prod
    ```
+   `SITE_URL` construit le callback de fin de paiement (`$SITE_URL/booking/<référence>`) :
+   s'il pointe ailleurs que le site en ligne, le client qui a payé tombe sur une erreur.
    Puis dans le dashboard Midtrans → Settings → Configuration → **Payment Notification URL** :
    `https://ktqqkrsnrlbhevmuarny.supabase.co/functions/v1/midtrans-webhook`
 3. **Flotte réelle** — les 23 véhicules sont des exemples avec des plaques générées. Corriger les vraies plaques dans `/admin/fleet`.
