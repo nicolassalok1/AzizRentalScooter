@@ -27,10 +27,11 @@ Le build lance `scripts/fetch-images.mjs`, qui récupère les photos produits, d
 
 ## Connexion au back-office
 
-`/admin` — compte propriétaire créé :
+`/admin` — connexion réservée aux comptes autorisés.
 
-- **Email** : `nicolas93pelletier@gmail.com`
-- **Mot de passe** : `AzizLombok2026!` → **à changer immédiatement** (Supabase → Authentication → Users)
+Les identifiants ne doivent jamais être enregistrés dans ce dépôt. Gérer les comptes et les mots de passe dans Supabase → Authentication → Users ; conserver les secrets dans un gestionnaire de mots de passe.
+
+**Incident de sécurité :** un ancien mot de passe propriétaire figurait dans l'historique Git. Le retirer de la documentation ne le révoque pas : il faut le remplacer et révoquer les sessions existantes dans Supabase. Ne jamais réutiliser un identifiant secret présent dans une ancienne révision.
 
 Pour ajouter un employé : il crée un compte, puis passer son `role` de `pending` à `staff` dans la table `profiles`. Tant que le rôle est `pending`, il n'a accès à aucune donnée (RLS).
 
