@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   createRootRoute,
@@ -24,6 +24,8 @@ import { BookingStatusPage } from './pages/BookingStatusPage'
 
 import { AdminLayout } from './admin/AdminLayout'
 import { AdminLoginPage } from './admin/LoginPage'
+import { ResetPasswordPage } from './admin/ResetPasswordPage'
+import { getPasswordRecoveryRequired, subscribePasswordRecovery } from './lib/passwordRecovery'
 import { DashboardPage } from './admin/DashboardPage'
 import { SchedulePage } from './admin/SchedulePage'
 import { BookingsPage } from './admin/BookingsPage'
@@ -69,7 +71,12 @@ function NotFound() {
 
 /* ─────────────────────────── Routes ──────────────────────────── */
 
-const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound })
+function RootLayout() {
+  const recovering = useSyncExternalStore(subscribePasswordRecovery, getPasswordRecoveryRequired)
+  return recovering ? <ResetPasswordPage /> : <Outlet />
+}
+
+const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFound })
 
 // Layout public sans segment d'URL : les enfants portent le chemin complet
 const publicLayoutRoute = createRoute({
@@ -105,6 +112,12 @@ const adminLoginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin/login',
   component: AdminLoginPage,
+})
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/reset-password',
+  component: ResetPasswordPage,
 })
 
 const adminLayoutRoute = createRoute({
@@ -154,6 +167,7 @@ const adminSettingsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   publicLayoutRoute.addChildren([indexRoute, bookRoute, bookingStatusRoute]),
   adminLoginRoute,
+  resetPasswordRoute,
   adminLayoutRoute.addChildren([
     adminIndexRoute,
     adminScheduleRoute,

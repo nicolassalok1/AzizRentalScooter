@@ -12,6 +12,7 @@ import {
   Settings as SettingsIcon,
   Sparkles,
   ShieldAlert,
+  Lock,
   X,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
@@ -24,6 +25,7 @@ const NAV = [
   { to: '/admin/services', label: 'Services', icon: Sparkles, exact: false },
   { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, exact: false },
   { to: '/admin/settings', label: 'Settings', icon: SettingsIcon, exact: false },
+  { to: '/admin/reset-password', label: 'Change password', icon: Lock, exact: false },
 ] as const
 
 export function AdminLayout() {

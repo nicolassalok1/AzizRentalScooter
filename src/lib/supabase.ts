@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { clearAuthCallbackUrl, setPasswordRecoveryRequired } from './passwordRecovery'
 
 /**
  * L'URL et la clé publiable sont des valeurs publiques par conception :
@@ -18,6 +19,13 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     storageKey: 'aziz-auth',
   },
 })
+
+// Subscribe before React mounts so recovery links to the site root cannot be missed.
+// The SDK consumes and clears the URL hash; never read or log its token values.
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') setPasswordRecoveryRequired(true)
+})
+void supabase.auth.getSession().then(clearAuthCallbackUrl, clearAuthCallbackUrl)
 
 export const FUNCTIONS_URL = `${SUPABASE_URL}/functions/v1`
 export const SUPABASE_ANON_KEY = SUPABASE_KEY

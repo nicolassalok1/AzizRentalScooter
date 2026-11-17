@@ -30,6 +30,11 @@ Options -Indexes
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,NE,L]
 
+  # Never serve hidden repository/config files, including .git and .env.
+  # Preserve the root .well-known directory for ACME; hidden children stay blocked.
+  RewriteRule ^\.(?!well-known(?:/|$)) - [F,L]
+  RewriteRule /\. - [F,L]
+
   # 1. Les sources ne sont jamais servies.
   RewriteRule ^(src|scripts|supabase|node_modules|public)/ - [F,L]
   RewriteRule ^[^/]+\.(json|ts|tsx|mjs|md)$ - [F,L]
